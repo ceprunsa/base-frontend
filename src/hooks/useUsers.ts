@@ -2,14 +2,49 @@
 
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { usersApi } from "../api/users";
-import { useAuth } from "./useAuth";
+import { useAuthStore } from "../store/authStore";
+import { ApiError } from "../api/client";
 import type { User, UsersHookReturn, UserProfile } from "../types";
+import toast from "react-hot-toast";
+
+// ─────────────────────────────────────────────
+// Helper: manejo de errores con logout si 401
+// ─────────────────────────────────────────────
+
+const handleMutationError = async (error: unknown) => {
+  if (error instanceof ApiError) {
+    if (error.isUnauthorized) {
+      toast.error(error.message || "Sesión expirada. Inicia sesión nuevamente.");
+      await useAuthStore.getState().logout();
+      return;
+    }
+    if (error.isForbidden) {
+      toast.error("No tienes permisos para realizar esta acción.");
+      return;
+    }
+    if (error.isNotFound) {
+      toast.error("El recurso solicitado no fue encontrado.");
+      return;
+    }
+    if (error.isServerError) {
+      toast.error("Error en el servidor. Intenta nuevamente en unos momentos.");
+      return;
+    }
+    toast.error(error.message);
+    return;
+  }
+  toast.error("Error inesperado. Intenta nuevamente.");
+};
+
+// ─────────────────────────────────────────────
+// Hook principal
+// ─────────────────────────────────────────────
 
 export const useUsers = (userId?: string): UsersHookReturn => {
   const queryClient = useQueryClient();
-  const { createUser } = useAuth();
+  const { createUser } = useAuthStore();
 
-  // Función para transformar el perfil del backend al formato del frontend
+  // Convertir UserProfile del backend al formato User del frontend
   const mapBackendUser = (profile: UserProfile): User => {
     const mainRole = profile.roles?.[0]?.key || "USER";
     return {
@@ -25,13 +60,13 @@ export const useUsers = (userId?: string): UsersHookReturn => {
     };
   };
 
-  // Obtener todos los usuarios (ajustado a la API backend)
+  // Listar usuarios
   const getUsers = async (): Promise<User[]> => {
     const response = await usersApi.listUsers(1, 100);
     return response.data.map(mapBackendUser);
   };
 
-  // Obtener un usuario por ID
+  // Obtener usuario por ID
   const getUserById = async (id?: string): Promise<User | null> => {
     if (!id) return null;
     const response = await usersApi.listUsers(1, 100);
@@ -40,28 +75,22 @@ export const useUsers = (userId?: string): UsersHookReturn => {
     return mapBackendUser(profile);
   };
 
-  // Crear o actualizar usuario
+  // Crear/invitar usuario
   const saveUser = async (userData: Partial<User>): Promise<Partial<User>> => {
     if (!userData.email) {
       throw new Error("El correo electrónico es requerido");
     }
-    try {
-      await createUser(userData);
-      return userData;
-    } catch (error) {
-      console.error("Error en saveUser:", error);
-      throw error;
-    }
+    await createUser(userData);
+    return userData;
   };
 
   // Eliminar usuario o invitación
   const deleteUser = async (identifier: string): Promise<string> => {
-    // identifier puede ser ID o Email
     await usersApi.deleteUser(identifier);
     return identifier;
   };
 
-  // Cambiar el rol de un usuario
+  // Cambiar rol de usuario
   const updateUserRole = async ({
     id,
     roleKey,
@@ -72,7 +101,8 @@ export const useUsers = (userId?: string): UsersHookReturn => {
     return await usersApi.updateRole(id, roleKey);
   };
 
-  // React Query hooks
+  // ─── React Query ───────────────────────────────
+
   const usersQuery = useQuery({
     queryKey: ["users"],
     queryFn: getUsers,
@@ -94,6 +124,7 @@ export const useUsers = (userId?: string): UsersHookReturn => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },
+    onError: handleMutationError,
   });
 
   const updateRoleMutation = useMutation({
@@ -101,6 +132,7 @@ export const useUsers = (userId?: string): UsersHookReturn => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },
+    onError: handleMutationError,
   });
 
   const deleteUserMutation = useMutation({
@@ -108,6 +140,7 @@ export const useUsers = (userId?: string): UsersHookReturn => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
     },
+    onError: handleMutationError,
   });
 
   return {

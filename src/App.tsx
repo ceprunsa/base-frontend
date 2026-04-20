@@ -4,11 +4,11 @@ import { Outlet, useNavigate, useLocation } from "react-router-dom";
 import Sidebar from "./components/Sidebar";
 import MobileHeader from "./components/MobileHeader";
 import { Toaster } from "react-hot-toast";
-import { useAuth } from "./hooks/useAuth";
+import { useAuthStore } from "./store/authStore";
 import { useState, useEffect } from "react";
 
 function App() {
-  const { user, loading, initialized } = useAuth(); // Ahora usamos initialized
+  const { user, loading, initialized } = useAuthStore();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -16,19 +16,15 @@ function App() {
 
   // Efecto para manejar la redirección y el estado de carga local
   useEffect(() => {
-    // Solo actuamos cuando la autenticación se ha inicializado
     if (initialized) {
-      // Si el usuario no está autenticado y no estamos en la página de login, redirigir
       if (!user && !loading && location.pathname !== "/login") {
         navigate("/login", { replace: true });
       }
 
-      // Manejar el estado de carga local para suavizar transiciones
       if (!loading) {
         const timer = setTimeout(() => {
           setLocalLoading(false);
-        }, 150); // Reducimos el tiempo para que se sienta más rápido pero aún evite parpadeos
-
+        }, 150);
         return () => clearTimeout(timer);
       } else {
         setLocalLoading(true);
@@ -40,7 +36,7 @@ function App() {
     setSidebarOpen(true);
   };
 
-  // Mostrar un spinner consistente y elegante durante la carga inicial o transiciones de auth
+  // Mostrar spinner durante la carga inicial
   if (
     !initialized ||
     (loading && !user) ||
@@ -63,7 +59,7 @@ function App() {
     );
   }
 
-  // Si no hay usuario, mostrar el outlet para que el sistema de rutas maneje la redirección
+  // Sin usuario — el sistema de rutas maneja la redirección
   if (!user) {
     return (
       <div className="min-h-screen">
@@ -75,15 +71,12 @@ function App() {
     );
   }
 
-  // Si hay usuario, mostrar la interfaz completa con sidebar
+  // Con usuario — interfaz completa con sidebar
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col md:flex-row">
-      {/* Sidebar */}
       <Sidebar isOpen={sidebarOpen} setIsOpen={setSidebarOpen} />
 
-      {/* Main content */}
       <div className="flex-1 flex flex-col">
-        {/* Mobile Header */}
         <MobileHeader
           onOpenSidebar={handleOpenSidebar}
           appName="Aplicación-base"

@@ -9,19 +9,11 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 import Profile from "./pages/Profile";
 import Forbidden from "./pages/Forbidden";
-import { AuthProvider } from "./contexts/AuthContext";
-
-// Componente que envuelve App con AuthProvider
-const AppWithAuth = () => (
-  <AuthProvider>
-    <App />
-  </AuthProvider>
-);
 
 export const router = createBrowserRouter([
   {
     path: "/",
-    element: <AppWithAuth />,
+    element: <App />,
     errorElement: <NotFound />,
     children: [
       {

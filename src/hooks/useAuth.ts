@@ -1,13 +1,7 @@
-"use client";
+import { useAuthStore } from "../store/authStore";
 
-import { useContext } from "react";
-import { AuthContext } from "../contexts/AuthContext";
-
-// Importamos el tipo directamente desde el contexto
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error("useAuth debe ser usado dentro de un AuthProvider");
-  }
-  return context;
-};
+/**
+ * Hook de compatibilidad — delega al store de Zustand.
+ * Todo el código existente que use useAuth() sigue funcionando sin cambios.
+ */
+export const useAuth = () => useAuthStore();

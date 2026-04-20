@@ -6,6 +6,7 @@ import { useAuth } from "../hooks/useAuth";
 import Logo from "../components/Logo";
 import toast from "react-hot-toast";
 import backgroundImage from "../assets/ceprunsa_local.jpg";
+import appConfig from "../config/appConfig";
 
 const Login = () => {
   const { loginWithGoogle, user, loading, initialized } = useAuth();
@@ -83,10 +84,10 @@ const Login = () => {
         <div className="flex flex-col items-center justify-center p-4 sm:p-6 border-b border-gray-200 bg-gradient-to-r from-[#1A2855]/5 to-[#7A1A2B]/5">
           <Logo className="h-16 sm:h-20 w-auto" showText={false} />
           <h1 className="mt-2 sm:mt-3 text-xl sm:text-2xl font-bold text-[#1A2855]">
-            Aplicación-base
+            {appConfig.name}
           </h1>
           <p className="text-xs sm:text-sm text-gray-600">
-            Sistema de gestión institucional
+            {appConfig.tagline}
           </p>
         </div>
 
@@ -99,10 +100,7 @@ const Login = () => {
                 Acerca de la aplicación
               </h2>
               <p className="text-xs sm:text-sm text-gray-600">
-                Esta es una aplicación base para la gestión de usuarios y
-                administración de recursos. Utiliza tu cuenta institucional para
-                acceder al sistema y gestionar la información de manera
-                eficiente.
+                {appConfig.description}
               </p>
             </div>
 
@@ -111,16 +109,15 @@ const Login = () => {
                 Características principales:
               </h3>
               <ul className="text-xs sm:text-sm text-gray-600 space-y-1 list-disc pl-4 sm:pl-5">
-                <li>Gestión de usuarios y permisos</li>
-                <li>Panel de administración intuitivo</li>
-                <li>Autenticación segura con Google</li>
-                <li>Interfaz responsiva para todos los dispositivos</li>
+                {appConfig.features.map((feature, index) => (
+                  <li key={index}>{feature.text}</li>
+                ))}
               </ul>
             </div>
 
             <div className="hidden md:block text-xs text-gray-500">
               <p>
-                Para soporte técnico, contacte al administrador del sistema.
+                {appConfig.supportText}
               </p>
             </div>
           </div>
@@ -131,8 +128,8 @@ const Login = () => {
               <div className="w-full border-t border-gray-200"></div>
             </div>
             <div className="relative flex justify-center">
-              <div className="bg-white bg-opacity-95 px-4 py-1">
-                <span className="text-base font-medium text-[#7A1A2B]">
+              <div className="bg-gray-100 bg-opacity-95 px-4 py-1">
+                <span className="text-lg font-semibold  text-[#7A1A2B]">
                   Iniciar sesión
                 </span>
               </div>
@@ -188,7 +185,7 @@ const Login = () => {
                         d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.748L12.545,10.239z"
                       />
                     </svg>
-                    Iniciar sesión con Google
+                    {appConfig.loginButtonLabel}
                   </span>
                 )}
               </button>
@@ -203,13 +200,13 @@ const Login = () => {
 
             <div className="md:hidden text-center text-xs text-gray-500 mt-3">
               <p>
-                Para soporte técnico, contacte al administrador del sistema.
+                {appConfig.supportText}
               </p>
             </div>
 
             <div className="mt-3 pt-3 border-t border-gray-200 text-center max-w-xs w-full">
               <p className="text-xs text-gray-500">
-                © {new Date().getFullYear()} Aplicación-base. Todos los derechos
+                © {new Date().getFullYear()} {appConfig.fullName}. Todos los derechos
                 reservados.
               </p>
             </div>
